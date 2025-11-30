@@ -1,161 +1,278 @@
+// LibraryManagementSystem.java
+// Complete Library Management System in a single file
+
 import java.util.ArrayList;
 import java.util.Scanner;
 
-// Book Class
+// Book class - Represents a book in the library
 class Book {
-    int id;
-    String title;
-    String author;
-    boolean isIssued;
+    private String title;
+    private String author;
+    private boolean isAvailable;
 
-    public Book(int id, String title, String author) {
-        this.id = id;
+    // Constructor
+    public Book(String title, String author) {
         this.title = title;
         this.author = author;
-        this.isIssued = false;
+        this.isAvailable = true;
     }
 
-    public void displayBook() {
-        System.out.println("ID: " + id + " | Title: " + title + " | Author: " + author + " | Issued: " + (isIssued ? "Yes" : "No"));
+    // Getters
+    public String getTitle() {
+        return title;
+    }
+
+    public String getAuthor() {
+        return author;
+    }
+
+    public boolean isAvailable() {
+        return isAvailable;
+    }
+
+    // Set availability
+    public void setAvailable(boolean available) {
+        this.isAvailable = available;
+    }
+
+    // Display book details
+    public void displayInfo() {
+        System.out.printf("Title: %s | Author: %s | %s\n", title, author, (isAvailable ? "Available" : "Issued"));
     }
 }
 
-// Library Class
-class Library {
-    ArrayList<Book> books = new ArrayList<>();
+// User class - Represents a user in the library system
+class User {
+    private String username;
+    private ArrayList<Book> issuedBooks;
+    private static final int MAX_ISSUED_BOOKS = 4;
 
-    // Add new book
+    // Constructor
+    public User(String username) {
+        this.username = username;
+        this.issuedBooks = new ArrayList<>();
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public ArrayList<Book> getIssuedBooks() {
+        return issuedBooks;
+    }
+
+    // Issue a book to the user
+    public boolean issueBook(Book book) {
+        if (issuedBooks.size() < MAX_ISSUED_BOOKS) {
+            issuedBooks.add(book);
+            return true;
+        }
+        return false;
+    }
+
+    // Return a book from the user
+    public boolean returnBook(Book book) {
+        return issuedBooks.remove(book);
+    }
+
+    // Check if user has issued a specific book
+    public boolean hasBook(Book book) {
+        return issuedBooks.contains(book);
+    }
+
+    // Display issued books
+    public void displayIssuedBooks() {
+        if (issuedBooks.isEmpty()) {
+            System.out.println("No books issued.");
+        } else {
+            System.out.println("Issued Books:");
+            for (Book book : issuedBooks) {
+                book.displayInfo();
+            }
+        }
+    }
+}
+
+// Library class - Manages the book catalog and user list
+class Library {
+    private ArrayList<Book> books;
+    private ArrayList<User> users;
+
+    public Library() {
+        books = new ArrayList<>();
+        users = new ArrayList<>();
+    }
+
+    // Add a book to the catalog
     public void addBook(Book book) {
         books.add(book);
-        System.out.println("Book added successfully!");
     }
 
-    // View all books
-    public void viewBooks() {
-        if (books.isEmpty()) {
-            System.out.println("No books available.");
-            return;
+    // Add a user to the system
+    public void addUser(User user) {
+        users.add(user);
+    }
+
+    // Find a user by username
+    public User findUser(String username) {
+        for (User user : users) {
+            if (user.getUsername().equalsIgnoreCase(username)) {
+                return user;
+            }
         }
-        for (Book b : books) {
-            b.displayBook();
+        return null;
+    }
+
+    // Find a book by title
+    public Book findBook(String title) {
+        for (Book book : books) {
+            if (book.getTitle().equalsIgnoreCase(title)) {
+                return book;
+            }
+        }
+        return null;
+    }
+
+    // Display all books
+    public void displayAllBooks() {
+        System.out.println("\nBook Catalog:");
+        for (Book book : books) {
+            book.displayInfo();
         }
     }
 
-    // Search book by title
-    public void searchBook(String title) {
+    // Display only available books
+    public void displayAvailableBooks() {
+        System.out.println("\nAvailable Books:");
         boolean found = false;
-        for (Book b : books) {
-            if (b.title.equalsIgnoreCase(title)) {
-                b.displayBook();
+        for (Book book : books) {
+            if (book.isAvailable()) {
+                book.displayInfo();
                 found = true;
             }
         }
         if (!found) {
-            System.out.println("Book not found!");
+            System.out.println("No books are currently available.");
         }
-    }
-
-    // Borrow a book
-    public void issueBook(int id) {
-        for (Book b : books) {
-            if (b.id == id) {
-                if (!b.isIssued) {
-                    b.isIssued = true;
-                    System.out.println("Book issued successfully!");
-                } else {
-                    System.out.println("Book is already issued!");
-                }
-                return;
-            }
-        }
-        System.out.println("Book with this ID not found!");
-    }
-
-    // Return a book
-    public void returnBook(int id) {
-        for (Book b : books) {
-            if (b.id == id) {
-                if (b.isIssued) {
-                    b.isIssued = false;
-                    System.out.println("Book returned successfully!");
-                } else {
-                    System.out.println("Book was not issued!");
-                }
-                return;
-            }
-        }
-        System.out.println("Book with this ID not found!");
     }
 }
 
-// Main Class
+// Main class - LibraryManagementSystem
 public class LibraryManagementSystem {
+    private static Library library = new Library();
+    private static Scanner scanner = new Scanner(System.in);
+
     public static void main(String[] args) {
-        Scanner sc = new Scanner(System.in);
-        Library library = new Library();
-
-        int choice;
-
-        do {
-            System.out.println("\n===== LIBRARY MANAGEMENT SYSTEM =====");
-            System.out.println("1. Add Book");
-            System.out.println("2. View Books");
-            System.out.println("3. Search Book");
-            System.out.println("4. Issue Book");
-            System.out.println("5. Return Book");
-            System.out.println("6. Exit");
-            System.out.print("Enter choice: ");
-
-            choice = sc.nextInt();
-            sc.nextLine(); // consume newline
-
-            switch (choice) {
-                case 1:
-                    System.out.print("Enter Book ID: ");
-                    int id = sc.nextInt();
-                    sc.nextLine();
-
-                    System.out.print("Enter Book Title: ");
-                    String title = sc.nextLine();
-
-                    System.out.print("Enter Author Name: ");
-                    String author = sc.nextLine();
-
-                    Book book = new Book(id, title, author);
-                    library.addBook(book);
-                    break;
-
-                case 2:
-                    library.viewBooks();
-                    break;
-
-                case 3:
-                    System.out.print("Enter Book Title to Search: ");
-                    String searchTitle = sc.nextLine();
-                    library.searchBook(searchTitle);
-                    break;
-
-                case 4:
-                    System.out.print("Enter Book ID to Issue: ");
-                    int issueId = sc.nextInt();
-                    library.issueBook(issueId);
-                    break;
-
-                case 5:
-                    System.out.print("Enter Book ID to Return: ");
-                    int returnId = sc.nextInt();
-                    library.returnBook(returnId);
-                    break;
-
-                case 6:
-                    System.out.println("Exiting... Thank you!");
-                    break;
-
-                default:
-                    System.out.println("Invalid Choice!");
+        initializeSampleData();
+        System.out.println("Welcome to the Library Management System!");
+        while (true) {
+            System.out.print("\nEnter your username (or type 'exit' to quit): ");
+            String username = scanner.nextLine().trim();
+            if (username.equalsIgnoreCase("exit")) {
+                System.out.println("Goodbye!");
+                break;
             }
-        } while (choice != 6);
+            User user = library.findUser(username);
+            if (user == null) {
+                user = new User(username);
+                library.addUser(user);
+                System.out.println("New user created: " + username);
+            } else {
+                System.out.println("Welcome back, " + username + "!");
+            }
+            userMenu(user);
+        }
+    }
 
-        sc.close();
+    // Menu for each user session
+    private static void userMenu(User user) {
+        while (true) {
+            System.out.println("\n--- Main Menu ---");
+            System.out.println("1. View all books");
+            System.out.println("2. View available books");
+            System.out.println("3. Issue a book");
+            System.out.println("4. Return a book");
+            System.out.println("5. View my issued books");
+            System.out.println("6. Logout");
+            System.out.print("Choose an option: ");
+            String choice = scanner.nextLine().trim();
+            switch (choice) {
+                case "1":
+                    library.displayAllBooks();
+                    break;
+                case "2":
+                    library.displayAvailableBooks();
+                    break;
+                case "3":
+                    issueBook(user);
+                    break;
+                case "4":
+                    returnBook(user);
+                    break;
+                case "5":
+                    user.displayIssuedBooks();
+                    break;
+                case "6":
+                    System.out.println("Logging out...");
+                    return;
+                default:
+                    System.out.println("Invalid option. Please try again.");
+            }
+        }
+    }
+
+    // Issue a book to the user
+    private static void issueBook(User user) {
+        if (user.getIssuedBooks().size() >= 4) {
+            System.out.println("You have already issued the maximum number of books (4). Return a book to issue a new one.");
+            return;
+        }
+        library.displayAvailableBooks();
+        System.out.print("Enter the title of the book to issue: ");
+        String title = scanner.nextLine().trim();
+        Book book = library.findBook(title);
+        if (book == null) {
+            System.out.println("Book not found.");
+        } else if (!book.isAvailable()) {
+            System.out.println("Book is currently issued by another user.");
+        } else {
+            if (user.issueBook(book)) {
+                book.setAvailable(false);
+                System.out.println("Book issued successfully!");
+            } else {
+                System.out.println("Failed to issue book. You may have reached your limit.");
+            }
+        }
+    }
+
+    // Return a book from the user
+    private static void returnBook(User user) {
+        if (user.getIssuedBooks().isEmpty()) {
+            System.out.println("You have no books to return.");
+            return;
+        }
+        user.displayIssuedBooks();
+        System.out.print("Enter the title of the book to return: ");
+        String title = scanner.nextLine().trim();
+        Book book = library.findBook(title);
+        if (book == null || !user.hasBook(book)) {
+            System.out.println("You have not issued this book.");
+        } else {
+            if (user.returnBook(book)) {
+                book.setAvailable(true);
+                System.out.println("Book returned successfully!");
+            } else {
+                System.out.println("Failed to return book.");
+            }
+        }
+    }
+
+    // Initialize the library with some sample books
+    private static void initializeSampleData() {
+        library.addBook(new Book("The Great Gatsby", "F. Scott Fitzgerald"));
+        library.addBook(new Book("To Kill a Mockingbird", "Harper Lee"));
+        library.addBook(new Book("1984", "George Orwell"));
+        library.addBook(new Book("Pride and Prejudice", "Jane Austen"));
+        library.addBook(new Book("Moby Dick", "Herman Melville"));
     }
 }
